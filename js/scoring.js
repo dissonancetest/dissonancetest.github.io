@@ -98,7 +98,7 @@ export function quality(responses, latencies) {
   for (const module of MODULES) {
     // Identical importance or discomfort ratings are plausible, so only the
     // two behavior sections are checked.
-    if (module.entries !== ITEMS) continue;
+    if (module.id !== 'practice' && module.id !== 'aspiration') continue;
     if (new Set(Object.values(responses[module.id])).size === 1) {
       flags.push(`Every answer in “${module.title}” was the same.`);
     }

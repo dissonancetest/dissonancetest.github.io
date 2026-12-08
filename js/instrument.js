@@ -1,100 +1,127 @@
 // The questionnaire. Change VERSION whenever wording, items or scales change:
 // saved sessions from another version are discarded, and every export carries it.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.4';
 
 export const SCALE_MIN = 1;
 export const SCALE_MAX = 7;
 
-const FREQUENCY = ['Never', 'Rarely', 'Occasionally', 'Sometimes', 'Often', 'Usually', 'Always'];
+// Each behavior is asked about either how often or how much time, whichever
+// reads more naturally. Both use seven steps, and the two answers for one
+// behavior always share a scale, so they can be subtracted.
+export const SCALES = {
+  often: ['Never', 'Rarely', 'Occasionally', 'Sometimes', 'Often', 'Usually', 'Always'],
+  time: ['None', 'Very little', 'A little', 'Some', 'A fair amount', 'A lot', 'A great deal'],
+};
 const IMPORTANCE = [
   'Not at all important', 'Slightly important', 'Somewhat important', 'Moderately important',
   'Important', 'Very important', 'Extremely important',
 ];
-
 const INTENSITY = ['Not at all', 'Slightly', 'Somewhat', 'Moderately', 'Quite a bit', 'Very much', 'Extremely'];
 
-// Ten value domains from Schwartz (1992). Items are original to this project.
-// Each item completes both "how often did you..." and "how often would you...".
+// Ten value domains from Schwartz (1992), described in plain words.
 export const VALUES = [
-  { id: 'self_direction', name: 'Self-direction', definition: 'Thinking for yourself and choosing your own path' },
-  { id: 'stimulation', name: 'Stimulation', definition: 'Novelty, variety and challenge' },
-  { id: 'hedonism', name: 'Hedonism', definition: 'Pleasure and enjoyment of life' },
-  { id: 'achievement', name: 'Achievement', definition: 'Succeeding through demonstrated ability' },
-  { id: 'power', name: 'Power', definition: 'Status, resources and influence over others' },
-  { id: 'security', name: 'Security', definition: 'Safety and stability for yourself and those around you' },
-  { id: 'conformity', name: 'Conformity', definition: 'Restraint, politeness and respect for rules' },
-  { id: 'tradition', name: 'Tradition', definition: 'Commitment to the customs of your family, culture or faith' },
+  { id: 'self_direction', name: 'Self-direction', definition: 'Making your own choices' },
+  { id: 'stimulation', name: 'Stimulation', definition: 'Excitement and new experiences' },
+  { id: 'hedonism', name: 'Hedonism', definition: 'Enjoying life' },
+  { id: 'achievement', name: 'Achievement', definition: 'Being successful' },
+  { id: 'power', name: 'Power', definition: 'Having wealth and influence' },
+  { id: 'security', name: 'Security', definition: 'Safety and stability' },
+  { id: 'conformity', name: 'Conformity', definition: 'Following rules and being polite' },
+  { id: 'tradition', name: 'Tradition', definition: 'Keeping up traditions' },
   { id: 'benevolence', name: 'Benevolence', definition: 'Caring for the people close to you' },
-  { id: 'universalism', name: 'Universalism', definition: 'Fairness for all people and care for nature' },
+  { id: 'universalism', name: 'Universalism', definition: 'Fairness for everyone and caring for nature' },
 ];
 
+// `act` finishes "how often did/would you ..." or "how much time did/would you
+// spend ...", so it must read correctly in both. `label` names the behavior in
+// the results. Items are original to this project.
 export const ITEMS = [
-  { id: 'sd1', value: 'self_direction', text: 'work out your own position before adopting someone else’s' },
-  { id: 'sd2', value: 'self_direction', text: 'spend time on ideas or projects you chose for yourself' },
-  { id: 'st1', value: 'stimulation', text: 'try something that was new to you' },
-  { id: 'st2', value: 'stimulation', text: 'choose an unfamiliar option over your usual one' },
-  { id: 'he1', value: 'hedonism', text: 'make time for something purely because you enjoy it' },
-  { id: 'he2', value: 'hedonism', text: 'slow down to savor something pleasant' },
-  { id: 'ac1', value: 'achievement', text: 'work toward a goal that is hard for you' },
-  { id: 'ac2', value: 'achievement', text: 'keep improving your work after it was already acceptable' },
-  { id: 'po1', value: 'power', text: 'try to steer a group’s decision your way' },
-  { id: 'po2', value: 'power', text: 'take a step to raise your income or status' },
-  { id: 'se1', value: 'security', text: 'act early to prevent a problem with your health, home or money' },
-  { id: 'se2', value: 'security', text: 'choose the safer option over the riskier one' },
-  { id: 'co1', value: 'conformity', text: 'hold back a remark that might upset someone' },
-  { id: 'co2', value: 'conformity', text: 'follow a rule even when nobody would notice if you broke it' },
-  { id: 'tr1', value: 'tradition', text: 'take part in a custom of your family, culture or faith' },
-  { id: 'tr2', value: 'tradition', text: 'let the teachings of your family, culture or faith guide a choice' },
-  { id: 'be1', value: 'benevolence', text: 'give someone close to you your full attention' },
-  { id: 'be2', value: 'benevolence', text: 'help a friend or relative when it was inconvenient for you' },
-  { id: 'un1', value: 'universalism', text: 'choose an option because it was better for the environment' },
-  { id: 'un2', value: 'universalism', text: 'speak up when someone was treated unfairly' },
+  { id: 'sd1', value: 'self_direction', kind: 'often', act: 'have a hard conversation instead of putting it off', label: 'Having hard conversations instead of avoiding them' },
+  { id: 'sd2', value: 'self_direction', kind: 'time', act: 'on a hobby, side project or interest that’s just yours', label: 'Time on your own hobbies and projects' },
+  { id: 'st1', value: 'stimulation', kind: 'often', act: 'try a food, place or activity you’d never tried before', label: 'Trying something you’d never tried' },
+  { id: 'st2', value: 'stimulation', kind: 'time', act: 'doing something outside your usual routine', label: 'Time outside your usual routine' },
+  { id: 'he1', value: 'hedonism', kind: 'time', act: 'doing something purely for fun, like a game, a show or going out', label: 'Time doing things purely for fun' },
+  { id: 'he2', value: 'hedonism', kind: 'often', act: 'spend money or time on a treat just for you', label: 'Treating yourself' },
+  { id: 'ac1', value: 'achievement', kind: 'time', act: 'working on a goal that matters to you, like school, work or training', label: 'Time working on your goals' },
+  { id: 'ac2', value: 'achievement', kind: 'often', act: 'put in extra effort to do something really well', label: 'Putting in extra effort' },
+  { id: 'po1', value: 'power', kind: 'often', act: 'step up and take charge in a group', label: 'Taking charge in a group' },
+  { id: 'po2', value: 'power', kind: 'time', act: 'trying to make more money, like extra shifts or a side hustle', label: 'Time trying to make more money' },
+  { id: 'se1', value: 'security', kind: 'often', act: 'put money into savings', label: 'Putting money into savings' },
+  { id: 'se2', value: 'security', kind: 'often', act: 'get enough sleep, exercise or eat well', label: 'Sleeping, exercising and eating well' },
+  { id: 'co1', value: 'conformity', kind: 'often', act: 'follow through on plans and promises you made', label: 'Following through on plans and promises' },
+  { id: 'co2', value: 'conformity', kind: 'often', act: 'stop yourself from saying something hurtful', label: 'Stopping yourself from saying something hurtful' },
+  { id: 'tr1', value: 'tradition', kind: 'time', act: 'on traditions, like holidays, religious practices or family rituals', label: 'Time on traditions' },
+  { id: 'tr2', value: 'tradition', kind: 'often', act: 'do things the way your family has always done them', label: 'Doing things the way your family always has' },
+  { id: 'be1', value: 'benevolence', kind: 'time', act: 'with your family', label: 'Time with your family' },
+  { id: 'be2', value: 'benevolence', kind: 'often', act: 'tell someone something they deserved to know instead of keeping quiet', label: 'Telling people what they deserve to know' },
+  { id: 'un1', value: 'universalism', kind: 'often', act: 'pick the greener option, like walking, reusing or buying less', label: 'Picking the greener option' },
+  { id: 'un2', value: 'universalism', kind: 'often', act: 'speak up for someone being treated unfairly', label: 'Speaking up for someone treated unfairly' },
 ];
 
-// The three discomfort words from Elliot and Devine (1994). The prompt and the
-// response labels are this project's own.
+const ask = {
+  often: (when, verb, act) => `${when}, how often ${verb} you ${act}?`,
+  time: (when, verb, act) => `${when}, how much time ${verb} you spend ${act}?`,
+};
+const behaviorEntries = (when, verb) => ITEMS.map((item) => ({
+  id: item.id,
+  value: item.value,
+  text: ask[item.kind](when, verb, item.act),
+  labels: SCALES[item.kind],
+}));
+
+// The three discomfort words from Elliot and Devine (1994). The question and
+// the response labels are this project's own.
 export const FEELINGS = [
-  { id: 'uncomfortable', text: 'Uncomfortable' },
-  { id: 'uneasy', text: 'Uneasy' },
-  { id: 'bothered', text: 'Bothered' },
+  { id: 'uncomfortable', word: 'uncomfortable' },
+  { id: 'uneasy', word: 'uneasy' },
+  { id: 'bothered', word: 'bothered' },
 ];
+// Each question names the difference it asks about, so it makes sense on its
+// own screen without the person having seen their answers side by side.
+const FEELING_TEXT = {
+  bothered: 'How much does it bother you that the way you live doesn’t match the way you’d like to live?',
+  uncomfortable: 'How uncomfortable do you feel about the difference between what you do and what you’d like to do?',
+  uneasy: 'How uneasy does the gap between how you live and how you’d like to live make you feel?',
+};
 
 // Practice comes first so that freshly stated ideals cannot anchor reports of
-// behavior. Discomfort comes last, so its prompt can refer to both ratings, but
-// before the results, so that seeing a score cannot change the feeling reported.
+// behavior. Discomfort comes last, so it can refer to both, but before the
+// results, so that seeing a score cannot change the feeling reported.
 // The questions never show value names.
 export const MODULES = [
   {
     id: 'practice',
     title: 'What you do',
-    stem: 'In the past month, when you had the chance, how often did you',
-    intro: 'Think about the past month as it actually happened. Estimate how often you did each thing when you had the chance, not how often you meant to.',
-    labels: FREQUENCY,
-    entries: ITEMS,
+    intro: 'These questions are about the past month. Answer for what actually happened, not what you meant to do.',
+    entries: behaviorEntries('In the past month', 'did'),
   },
   {
     id: 'aspiration',
-    title: 'What you want to do',
-    stem: 'If you were living exactly as you want to, when you had the chance, how often would you',
-    intro: 'Now imagine living exactly as you want to. Answer for your own ideal, not for what others expect of you. More is not always better: your ideal can be lower than what you do now.',
-    labels: FREQUENCY,
-    entries: ITEMS,
+    title: 'What you would like to do',
+    intro: 'Now picture an ideal month, lived exactly the way you want. Answer for your own ideal, not what others expect. Your ideal can be less than what you do now.',
+    entries: behaviorEntries('In an ideal month', 'would'),
   },
   {
     id: 'importance',
     title: 'What matters',
-    stem: 'As a guiding principle in your life, how important is this?',
-    intro: 'Rate how much each principle matters to you. Use the full range of the scale. These ratings set how much each gap counts toward your index.',
-    labels: IMPORTANCE,
-    entries: VALUES.map((v) => ({ id: v.id, value: v.id, text: v.definition })),
+    intro: 'How much does each of these matter to you? Try to use the whole scale. Gaps in things that matter more count for more.',
+    entries: VALUES.map((v) => ({
+      id: v.id,
+      value: v.id,
+      text: `How important to you is ${v.definition.toLowerCase()}?`,
+      labels: IMPORTANCE,
+    })),
   },
   {
     id: 'discomfort',
     title: 'How it feels',
-    stem: 'When you think about any differences between what you do and what you want to do, how much do you feel this right now?',
-    intro: 'Think back over your answers, and notice any differences between what you do and what you want to do. Rate how those differences make you feel right now, not your mood in general. If you don’t notice any differences, or they don’t bring up a feeling, choose 1.',
-    labels: INTENSITY,
-    entries: FEELINGS,
+    intro: 'Think about any gaps between what you do and what you would like to do. If you don’t notice any gaps, or they don’t bring up a feeling, choose 1.',
+    entries: FEELINGS.map((f) => ({
+      id: f.id,
+      value: '',
+      text: FEELING_TEXT[f.id],
+      labels: INTENSITY,
+    })),
   },
 ];
 

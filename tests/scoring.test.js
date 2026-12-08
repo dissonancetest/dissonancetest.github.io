@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ITEMS, VALUES, FEELINGS, MODULES, TOTAL_RESPONSES } from '../js/instrument.js';
+import { ITEMS, VALUES, FEELINGS, SCALES, MODULES, TOTAL_RESPONSES } from '../js/instrument.js';
 import { score, quality, bandFor } from '../js/scoring.js';
 
 const fill = (list, n) => Object.fromEntries(list.map(({ id }) => [id, n]));
@@ -12,7 +12,25 @@ test('instrument is balanced: two items per value, unique ids, 53 responses', ()
   for (const v of VALUES) assert.equal(ITEMS.filter((i) => i.value === v.id).length, 2, v.id);
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
   assert.equal(TOTAL_RESPONSES, 53);
-  for (const m of MODULES) assert.equal(m.labels.length, 7);
+  for (const m of MODULES) {
+    for (const e of m.entries) {
+      assert.equal(e.labels.length, 7, `${m.id}.${e.id}`);
+      assert.match(e.text, /^[A-Z].*\?$/, `${m.id}.${e.id} is one full question`);
+    }
+  }
+});
+
+test('both behavior sections ask about the same behaviors on the same scale', () => {
+  const [practice, aspiration] = MODULES;
+  assert.deepEqual(practice.entries.map((e) => e.id), ITEMS.map((i) => i.id));
+  assert.deepEqual(aspiration.entries.map((e) => e.id), ITEMS.map((i) => i.id));
+  ITEMS.forEach((item, i) => {
+    assert.ok(item.kind in SCALES, item.id);
+    assert.equal(practice.entries[i].labels, SCALES[item.kind]);
+    assert.equal(aspiration.entries[i].labels, SCALES[item.kind]);
+    assert.ok(practice.entries[i].text.includes(item.act) && aspiration.entries[i].text.includes(item.act), item.id);
+    assert.notEqual(practice.entries[i].text, aspiration.entries[i].text, item.id);
+  });
 });
 
 test('index spans 0 to 100', () => {

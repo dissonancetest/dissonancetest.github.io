@@ -1,4 +1,4 @@
-import { VERSION, VALUES, MODULES, TOTAL_RESPONSES, SCALE_MIN, SCALE_MAX } from './instrument.js';
+import { VERSION, VALUES, SCALES, MODULES, TOTAL_RESPONSES, SCALE_MIN, SCALE_MAX } from './instrument.js';
 import { score, quality, MAX_GAP } from './scoring.js';
 
 const STORAGE_KEY = 'dissonance.session';
@@ -104,20 +104,63 @@ function next() {
   go(1);
 }
 
-function answer(value) {
+// Sets the current item's answer. Dragging and arrow keys only set it; a
+// number key also moves on, since it's a deliberate single choice.
+function answer(value, { advance = false } = {}) {
   const step = current();
-  if (locked || step.type !== 'item') return;
-  const { id } = entryFor(step);
-  session.responses[step.module.id][id] = value;
+  if (locked || step.type !== 'item' || onMethod()) return;
+  const entry = entryFor(step);
+  session.responses[step.module.id][entry.id] = value;
   // Keep the first response time; revisits don't overwrite it.
-  session.latencies[step.module.id][id] ??= Math.round(performance.now() - shownAt);
+  session.latencies[step.module.id][entry.id] ??= Math.round(performance.now() - shownAt);
   save();
-  app.querySelectorAll('[data-answer]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(Number(b.dataset.answer) === value));
-  });
+  showValue(entry, value);
+  if (!advance) return;
   locked = true;
   setTimeout(() => { locked = false; go(1); }, ADVANCE_MS);
 }
+
+/* ---------- slider ---------- */
+
+// The slider starts with no thumb, so no position is suggested as the default.
+// It is a custom control because a native range input always has a value.
+const percent = (value) => `${((value - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100}%`;
+
+function layoutSlider() {
+  app.querySelectorAll('[data-tick]').forEach((el) => {
+    el.style.left = percent(SCALE_MIN + Number(el.dataset.tick));
+  });
+  const step = current();
+  const value = session.responses[step.module.id][entryFor(step).id];
+  if (value) showValue(entryFor(step), value);
+}
+
+function showValue(entry, value) {
+  const slider = app.querySelector('#slider');
+  if (!slider) return;
+  const label = entry.labels[value - SCALE_MIN];
+  slider.classList.remove('unset');
+  slider.setAttribute('aria-valuenow', value);
+  slider.setAttribute('aria-valuetext', `${value}, ${label}`);
+  slider.querySelector('.thumb').style.left = percent(value);
+  slider.querySelector('.fill').style.width = percent(value);
+  const readout = app.querySelector('#readout');
+  readout.textContent = label;
+  readout.classList.add('set');
+  app.querySelectorAll('[data-tick]').forEach((el) => {
+    el.classList.toggle('chosen', SCALE_MIN + Number(el.dataset.tick) === value);
+  });
+  const nextButton = app.querySelector('[data-action="next"]');
+  if (nextButton) nextButton.disabled = false;
+}
+
+function valueAt(clientX) {
+  const box = app.querySelector('#slider').getBoundingClientRect();
+  const fraction = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
+  return SCALE_MIN + Math.round(fraction * (SCALE_MAX - SCALE_MIN));
+}
+
+let dragging = null;
 
 /* ---------- views ---------- */
 
@@ -155,28 +198,30 @@ function itemView(step) {
   const position = MODULES.slice(0, m).reduce((sum, x) => sum + x.entries.length, 0) + n + 1;
   const width = 25;
   const filled = Math.round(((position - 1) / TOTAL_RESPONSES) * width);
-  // Some stems are whole questions; the others are finished by the item.
-  const end = module.stem.endsWith('?') ? '' : '?';
+  const ticks = (inner) => entry.labels.map((_, i) => inner(i)).join('');
 
   return `
     <div class="status">
       <span>${module.title}</span>
       <span><span class="bar" aria-hidden="true">[${'#'.repeat(filled)}${'-'.repeat(width - filled)}] </span>${position}/${TOTAL_RESPONSES}</span>
     </div>
-    <h1 class="question" tabindex="-1" id="question">
-      <span class="stem">${module.stem}</span>
-      <span class="statement">${entry.text}${end}</span>
-    </h1>
-    <div class="options" role="group" aria-labelledby="question">
-      ${module.labels.map((label, i) => {
-        const value = SCALE_MIN + i;
-        return `<button data-answer="${value}" aria-pressed="${value === chosen}"><b>${value}</b>${label}</button>`;
-      }).join('')}
+    <h1 class="question" tabindex="-1" id="question">${entry.text}</h1>
+    <p class="readout" id="readout" aria-hidden="true">Tap or drag the line</p>
+    <div class="track">
+      <div class="slider unset" id="slider" role="slider" tabindex="0" aria-labelledby="question"
+        aria-valuemin="${SCALE_MIN}" aria-valuemax="${SCALE_MAX}" aria-valuetext="Not answered">
+        <span class="rail"></span>
+        <span class="fill"></span>
+        ${ticks((i) => `<span class="tick" data-tick="${i}"></span>`)}
+        <span class="thumb"></span>
+      </div>
+      <div class="numbers" aria-hidden="true">${ticks((i) => `<span data-tick="${i}">${SCALE_MIN + i}</span>`)}</div>
     </div>
-    <p class="prompt">press ${SCALE_MIN}-${SCALE_MAX}${canGoBack() ? ', backspace to go back' : ''} <span class="cursor"></span></p>
+    <div class="ends" aria-hidden="true"><span>${entry.labels[0]}</span><span>${entry.labels.at(-1)}</span></div>
+    <p class="prompt">drag or press ${SCALE_MIN}-${SCALE_MAX}, enter for next${canGoBack() ? ', backspace to go back' : ''} <span class="cursor"></span></p>
     <div class="actions">
       ${backButton()}
-      ${chosen ? '<button data-action="next">Next</button>' : ''}
+      <button class="primary" data-action="next"${chosen ? '' : ' disabled'}>Next</button>
       <button data-action="reset" data-confirm="Erase all answers?">Quit</button>
     </div>`;
 }
@@ -224,8 +269,7 @@ function resultsView() {
   const result = score(session.responses);
   const latencies = MODULES.flatMap((m) => Object.values(session.latencies[m.id]));
   const { medianMs, flags } = quality(session.responses, latencies);
-  const labels = MODULES[0].labels;
-  const label = (n) => `${labels[n - SCALE_MIN].toLowerCase()} (${n})`;
+  const label = (item, n) => `“${SCALES[item.kind][n - SCALE_MIN].toLowerCase()}” (${n})`;
 
   return `
     <h1 class="index" tabindex="-1">Dissonance index <strong>${result.index.toFixed(1)}</strong> out of 100, ${result.band}</h1>
@@ -263,7 +307,7 @@ function resultsView() {
 
     ${result.topItems.length ? `
     <h2>Where the gap is widest, weighted by importance</h2>
-    <ul>${result.topItems.map((i) => `<li>${i.text[0].toUpperCase()}${i.text.slice(1)}: you answered ${label(i.practice)} for what you do and ${label(i.aspiration)} for what you want.</li>`).join('')}</ul>` : ''}
+    <ul>${result.topItems.map((i) => `<li>${i.label}: you answered ${label(i, i.practice)} for the past month and ${label(i, i.aspiration)} for an ideal month.</li>`).join('')}</ul>` : ''}
 
     <h2>Response check</h2>
     <p>Median response time: ${medianMs === null ? 'not recorded' : `${(medianMs / 1000).toFixed(1)} s`}. ${flags.length ? 'See the caution above.' : 'No very fast or identical answering patterns found.'}</p>
@@ -288,7 +332,8 @@ function methodView() {
     <h2>Design</h2>
     <ul>
       <li>The ten values come from Schwartz’s theory: ${VALUES.map((v) => v.name.toLowerCase()).join(', ')}. The behavior and importance questions were written for this project and are not from a published scale.</li>
-      <li>Each value has two behaviors. You rate each one twice on the same seven-point frequency scale: how often you did it in the past month, and how often you would if you lived as you want to. Using one scale lets the two answers be subtracted.</li>
+      <li>Each value has two behaviors. You rate each one twice, once for the past month and once for an ideal month, using the same seven-point scale both times so the answers can be subtracted. Some behaviors ask how often, others how much time.</li>
+      <li>Answers use a slider with no starting position, so no answer is suggested in advance.</li>
       <li>The practice section comes first so that stating your ideals doesn’t influence how you report your behavior. Question order is random within each section, and earlier sections can’t be reopened.</li>
       <li>Gaps count in both directions. Doing something more than you want to is also a mismatch.</li>
       <li>The last section asks how uncomfortable, uneasy and bothered you feel about any differences. Those three words come from Elliot and Devine’s measure, as reported by Bran and Vaidis. The prompt and response labels were written for this project. The Dissonance Thermometer places these words in a longer list of feelings. Here they appear alone, so this is an adaptation and evidence for the original may not apply.</li>
@@ -313,6 +358,7 @@ discomfort = mean of the three feeling ratings (1 to 7)</pre>
       <li>Both ratings are self-reported in one sitting. Memory, wanting to look good and wanting to seem consistent can all change the gap.</li>
       <li>The discomfort section asks about all your differences together, so it can’t show which value is behind a feeling. It relies on the differences you notice yourself, and its wording may suggest that differences should feel bad. One set of answers also can’t show that a gap caused the feeling.</li>
       <li>The practice questions cover one month, which may not be typical for you.</li>
+      <li>Some questions ask how often and others how much time. The index counts a step on either scale as equal, which is a simplification.</li>
     </ul>
 
     <h2>References</h2>
@@ -334,8 +380,11 @@ function render({ focus = true } = {}) {
   const step = current();
   app.innerHTML = onMethod() ? methodView() : VIEWS[step.type](step);
   window.scrollTo(0, 0);
-  // Moving focus to the heading makes screen readers announce each new screen.
-  if (focus) app.querySelector('h1').focus({ preventScroll: true });
+  const slider = onMethod() ? null : app.querySelector('#slider');
+  if (slider) layoutSlider();
+  // Focus makes screen readers announce each new screen. On a question it goes
+  // to the slider, which is labeled by the question, so arrow keys work at once.
+  if (focus) (slider ?? app.querySelector('h1')).focus({ preventScroll: true });
   shownAt = performance.now();
 }
 
@@ -392,8 +441,7 @@ const ACTIONS = {
 app.addEventListener('click', (event) => {
   const button = event.target.closest('button');
   if (!button) return;
-  if (button.dataset.answer) return answer(Number(button.dataset.answer));
-  if (locked) return;
+  if (locked || button.disabled) return;
   // Destructive buttons ask once, in place, before acting.
   if (button.dataset.confirm) {
     button.textContent = button.dataset.confirm;
@@ -403,9 +451,46 @@ app.addEventListener('click', (event) => {
   ACTIONS[button.dataset.action]?.();
 });
 
+app.addEventListener('pointerdown', (event) => {
+  if (!event.target.closest('.track') || locked || event.button > 0) return;
+  event.preventDefault();
+  const slider = app.querySelector('#slider');
+  slider.focus({ preventScroll: true });
+  slider.setPointerCapture(event.pointerId);
+  dragging = event.pointerId;
+  answer(valueAt(event.clientX));
+});
+
+app.addEventListener('pointermove', (event) => {
+  if (event.pointerId !== dragging) return;
+  const step = current();
+  const value = valueAt(event.clientX);
+  if (value !== session.responses[step.module.id][entryFor(step).id]) answer(value);
+});
+
+const stopDragging = () => { dragging = null; };
+app.addEventListener('pointerup', stopDragging);
+app.addEventListener('pointercancel', stopDragging);
+
 document.addEventListener('keydown', (event) => {
-  // Ignoring repeats stops a held key from answering several questions.
-  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || onMethod()) return;
+  if (event.metaKey || event.ctrlKey || event.altKey || onMethod()) return;
+  // Arrow keys move the slider one step, and may repeat while held.
+  if (event.target.id === 'slider') {
+    const step = current();
+    const value = session.responses[step.module.id][entryFor(step).id];
+    const moves = {
+      ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, Home: -SCALE_MAX, End: SCALE_MAX,
+    };
+    if (event.key in moves) {
+      event.preventDefault();
+      // From no answer, the first arrow press lands on the middle.
+      const start = value ?? (SCALE_MIN + SCALE_MAX) / 2 - Math.sign(moves[event.key]);
+      answer(Math.min(SCALE_MAX, Math.max(SCALE_MIN, start + moves[event.key])));
+      return;
+    }
+  }
+  // Ignoring other repeats stops a held key from answering several questions.
+  if (event.repeat) return;
   if (event.key === 'Enter') {
     if (event.target.closest('a, button')) return; // the focused control handles it
     event.preventDefault();
@@ -415,7 +500,7 @@ document.addEventListener('keydown', (event) => {
     back();
   } else if (/^\d$/.test(event.key)) {
     const value = Number(event.key);
-    if (value >= SCALE_MIN && value <= SCALE_MAX) answer(value);
+    if (value >= SCALE_MIN && value <= SCALE_MAX) answer(value, { advance: true });
   }
 });
 

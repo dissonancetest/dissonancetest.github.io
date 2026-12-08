@@ -1,6 +1,6 @@
 # dissonance
 
-A 53-question assessment that estimates cognitive dissonance from the gap between
+A 53-question assessment, answered on sliders, that estimates cognitive dissonance from the gap between
 practical values (what you do) and aspirational values (what you want to do).
 A separate score, which doesn't affect the gap index, covers how uncomfortable any gaps feel.
 It's a static site with no dependencies or build step, and answers never leave the browser.
@@ -37,10 +37,10 @@ There's no Print button because published pages can't open the print dialog.
 
 ## Files
 
-- `js/instrument.js`: values, questions, scales and section text. Change `VERSION` whenever you edit any of them.
+- `js/instrument.js`: values, questions, answer scales and section text. Each behavior is written once and used for both the past-month and ideal-month questions. Change `VERSION` whenever you edit any of them.
 - `js/scoring.js`: the index, discomfort score, value breakdown and response checks. It doesn't touch the page.
 - `js/app.js`: screens, keyboard controls, the saved session and CSV export.
-- `style.css`: black and white only, and swapped for printing.
+- `style.css`: black text on white only, with no greys.
 
 The site's `#method` page explains the theory, scoring, limits and references.
 If you change the scoring, update that page too.

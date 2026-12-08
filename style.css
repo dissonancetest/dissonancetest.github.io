@@ -1,9 +1,9 @@
-/* Two colors only: no greys, no opacity. Hierarchy comes from weight,
-   inversion and space. Print swaps the two. */
+/* Two colors only, black on white: no greys, no opacity. Hierarchy comes
+   from weight, inversion and space. */
 :root {
-  --bg: #000;
-  --fg: #fff;
-  color-scheme: dark;
+  --bg: #fff;
+  --fg: #000;
+  color-scheme: light;
   scrollbar-color: var(--fg) var(--bg);
 }
 
@@ -61,19 +61,47 @@ button:active { background: var(--fg); color: var(--bg); }
   button:hover { background: var(--fg); color: var(--bg); }
   button.primary:hover { background: var(--bg); color: var(--fg); }
 }
+/* Unavailable until answered: dashed outline instead of a grey fill. */
+button:disabled, button:disabled:hover, button:disabled:active {
+  background: var(--bg);
+  color: var(--fg);
+  border-style: dashed;
+  font-weight: 400;
+  cursor: not-allowed;
+}
 .save-status:not(:empty) { margin-top: 16px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 /* Question */
 .status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 3ch; margin-bottom: 40px; }
 .bar { white-space: pre; }
-.question { max-width: none; min-height: 6.75em; margin-bottom: 16px; }
-.question span { display: block; text-wrap: pretty; }
-.stem { max-width: 60ch; margin-bottom: 12px; font-size: 1rem; font-weight: 400; line-height: 1.5; }
-.statement { max-width: 40ch; }
-.options button { display: block; width: 100%; max-width: 44ch; border-color: transparent; }
-.options b { margin-right: 2ch; }
-.prompt { margin: 20px 0 0; padding-left: 2ch; }
+.question { max-width: 40ch; min-height: 4.05em; margin-bottom: 40px; text-wrap: pretty; }
+
+/* Slider: a rail with seven stops. The thumb is a solid block, and the rail
+   thickens up to it. Side margins keep the thumb inside at either end. */
+.readout { min-height: 1.5em; margin-bottom: 20px; font-size: 1.25rem; }
+.readout.set { font-weight: 700; }
+.track { margin: 0 14px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.slider { position: relative; height: 48px; }
+.slider:focus-visible { outline-offset: 8px; }
+.rail, .fill { position: absolute; left: 0; top: 50%; transform: translateY(-50%); background: var(--fg); }
+.rail { right: 0; height: 2px; }
+.fill { height: 8px; }
+.tick { position: absolute; top: 50%; width: 2px; height: 16px; transform: translate(-50%, -50%); background: var(--fg); }
+.thumb {
+  position: absolute; top: 50%; width: 22px; height: 40px;
+  transform: translate(-50%, -50%);
+  background: var(--fg);
+  outline: 4px solid var(--bg);
+}
+.unset .thumb, .unset .fill { display: none; }
+.numbers { position: relative; height: 1.5em; margin-top: 6px; }
+.numbers span { position: absolute; transform: translateX(-50%); }
+.numbers .chosen { padding: 0 4px; background: var(--fg); color: var(--bg); font-weight: 700; }
+.ends { display: flex; justify-content: space-between; gap: 2ch; margin-top: 4px; }
+.ends span:last-child { text-align: right; }
+
+.prompt { margin: 28px 0 0; }
 .cursor { display: inline-block; width: 1ch; height: 1.15em; background: var(--fg); vertical-align: text-bottom; }
 @media (hover: none) { .prompt { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -103,7 +131,7 @@ thead th { border-bottom: 1px solid var(--fg); font-weight: 700; vertical-align:
   }
   header { margin-bottom: 32px; }
   h1 { font-size: 1.25rem; }
-  .question { min-height: 11em; }
+  .question { min-height: 5.4em; margin-bottom: 28px; }
   .status { margin-bottom: 24px; }
   .wide { display: none; }
   .plot { letter-spacing: 0; }
@@ -112,7 +140,6 @@ thead th { border-bottom: 1px solid var(--fg); font-weight: 700; vertical-align:
 }
 
 @media print {
-  :root { --bg: #fff; --fg: #000; color-scheme: light; }
   header a:last-child, .actions { display: none; }
   header { margin-bottom: 24px; }
   h2 { margin-top: 28px; break-after: avoid; }
