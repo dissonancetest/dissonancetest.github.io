@@ -128,25 +128,18 @@ thead th { border-bottom: 1px solid var(--fg); font-weight: 600; vertical-align:
 .num { text-align: right; }
 .plot { letter-spacing: .2ch; }
 .legend { margin-top: 16px; }
-/* Practiced vs aspired chart */
-.chart-key { display: flex; align-items: center; gap: 1ch; }
-.swatch { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--fg); border-radius: 50%; }
-.swatch.practiced { background: var(--fg); }
-.swatch.aspired { margin-left: 2ch; }
-.key-gap { margin-left: auto; }
+/* Gap bar chart */
 .chart-row, .chart-axis { display: grid; grid-template-columns: minmax(0, 22ch) 1fr 3ch; gap: 2ch; align-items: center; }
 .chart-row { margin-bottom: 8px; }
 .chart-label { white-space: normal; line-height: 1.25; }
-.chart-group { margin: 20px 0; }
-.chart-group h3 { font-size: 1rem; margin-bottom: 8px; }
 .chart-bars { width: 100%; height: 20px; overflow: visible; display: block; color: var(--fg); }
 .chart-gap { text-align: right; }
 .chart-axis { margin: 8px 0; }
 .ticks { position: relative; height: 1.5em; border-top: 1px solid var(--fg); }
 .ticks span { position: absolute; top: 2px; transform: translateX(-50%); }
-.ticks .t1 { left: 4%; } .ticks .t2 { left: calc(4% + 92% / 6); } .ticks .t3 { left: calc(4% + 184% / 6); }
-.ticks .t4 { left: 50%; } .ticks .t5 { left: calc(4% + 368% / 6); } .ticks .t6 { left: calc(4% + 460% / 6); }
-.ticks .t7 { left: 96%; }
+.gap-ticks .g0 { left: 0; transform: none; } .gap-ticks .g1 { left: calc(100% / 6); } .gap-ticks .g2 { left: calc(200% / 6); }
+.gap-ticks .g3 { left: 50%; } .gap-ticks .g4 { left: calc(400% / 6); } .gap-ticks .g5 { left: calc(500% / 6); }
+.gap-ticks .g6 { left: 100%; transform: translateX(-100%); }
 @media (max-width: 720px) {
   .chart-row, .chart-axis { grid-template-columns: minmax(0, 14ch) 1fr 2ch; gap: 1ch; }
   .chart-label { font-size: .75rem; }
