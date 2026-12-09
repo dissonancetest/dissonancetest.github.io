@@ -1,6 +1,6 @@
 // The questionnaire. Change VERSION whenever wording, items or scales change:
 // saved sessions from another version are discarded, and every export carries it.
-export const VERSION = '0.3.5';
+export const VERSION = '0.3.6';
 
 export const SCALE_MIN = 1;
 export const SCALE_MAX = 7;
@@ -91,13 +91,13 @@ const FEELING_TEXT = {
 export const MODULES = [
   {
     id: 'practice',
-    title: 'What you do',
+    title: 'Practiced values',
     intro: 'These questions are about the past month. Answer for what actually happened, not what you meant to do.',
     entries: behaviorEntries('In the past month', 'did'),
   },
   {
     id: 'aspiration',
-    title: 'What you would like to do',
+    title: 'Aspired values',
     intro: 'Now picture an ideal month, lived exactly the way you want. Answer for your own ideal, not what others expect. Your ideal can be less than what you do now.',
     entries: behaviorEntries('In an ideal month', 'would'),
   },
