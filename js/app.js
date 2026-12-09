@@ -302,17 +302,23 @@ function bandText({ index, steps, values }) {
   return `Across your values, what you do and what you want to do differ by an average of ${steps.toFixed(2)} steps on the seven-point scale. The largest possible gap is ${MAX_GAP} steps.`;
 }
 
-// One row of the results chart: practiced (filled) above aspired (outlined)
-// on the 1 to 7 scale. SVG attributes, not style attributes, so the CSP allows it.
+// One row of the results chart: a dumbbell from the past-month answer (filled
+// dot) to the ideal-month answer (hollow dot), placed by position on the 1 to 7
+// scale. Dots are round line caps with a non-scaling stroke, so they stay round
+// while the SVG stretches. SVG attributes, not style attributes, so the CSP allows it.
+const xOf = (value) => (4 + ((value - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 92).toFixed(2);
+
 function barRow(item) {
   const p = session.responses.practice[item.id];
   const a = session.responses.aspiration[item.id];
-  const w = (x) => ((x / SCALE_MAX) * 100).toFixed(2);
-  return `<div class="chart-row" role="img" aria-label="${item.label}: practiced ${p}, aspired ${a}">
+  const dot = (x, width, color) => `<line x1="${x}" y1="10" x2="${x}" y2="10" stroke="${color}" stroke-width="${width}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  return `<div class="chart-row" role="img" aria-label="${item.label}: past month ${p}, ideal month ${a}, gap ${Math.abs(p - a)}">
     <span class="chart-label">${item.label}</span>
-    <svg class="chart-bars" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0" y="1" width="${w(p)}" height="9" fill="currentColor"/>
-      <rect x="0.5" y="12.5" width="${Math.max(0, w(a) - 1)}" height="8" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+    <svg class="chart-bars" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="10" x2="100" y2="10" stroke="currentColor" stroke-width="1" stroke-dasharray="1 4" vector-effect="non-scaling-stroke"/>
+      <line x1="${xOf(p)}" y1="10" x2="${xOf(a)}" y2="10" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      ${dot(xOf(a), 14, 'currentColor')}${dot(xOf(a), 10, '#fff')}
+      ${dot(xOf(p), 14, 'currentColor')}
     </svg>
     <span class="chart-gap">${Math.abs(p - a)}</span>
   </div>`;
@@ -339,8 +345,9 @@ function resultsView() {
     <p><strong>${result.discomfort.toFixed(1)}</strong> on a scale from ${SCALE_MIN} (not at all) to ${SCALE_MAX} (extremely).</p>
     <p>This is the average of how uncomfortable, uneasy and bothered you said any differences made you feel, before you saw your results. It doesn’t change your index. The two can disagree: a wide gap may not bother you, and a small one may bother you a lot. The scores use different scales, so don’t compare the numbers directly.</p>
 
-    <h2>Practiced and aspired, question by question</h2>
+    <h2>Past month and ideal month, question by question</h2>
     <p class="chart-key" aria-hidden="true"><span class="swatch practiced"></span> Past month <span class="swatch aspired"></span> Ideal month <span class="key-gap">gap</span></p>
+    <p>The line between the two dots is the gap. A longer line means a bigger difference between what you did and what you’d like to do.</p>
     ${chartAxis()}
     ${result.values.map((v) => `<div class="chart-group">
       <h3>${v.name}</h3>
