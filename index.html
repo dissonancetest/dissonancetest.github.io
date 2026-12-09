@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- No connect-src: the browser itself blocks this page from sending answers anywhere. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <!-- connect-src allows only the results database, so answers can't go anywhere else. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; connect-src https://jylwceeuaixfnihozsve.supabase.co">
   <meta name="description" content="A questionnaire that estimates cognitive dissonance from the gap between what you do and what you want to do.">
   <meta name="theme-color" content="#ffffff">
   <title>Dissonance Assessment</title>

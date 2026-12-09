@@ -1,6 +1,6 @@
 // The questionnaire. Change VERSION whenever wording, items or scales change:
 // saved sessions from another version are discarded, and every export carries it.
-export const VERSION = '0.3.6';
+export const VERSION = '0.4.0';
 
 export const SCALE_MIN = 1;
 export const SCALE_MAX = 7;
@@ -36,12 +36,12 @@ export const VALUES = [
 // spend ...", so it must read correctly in both. `label` names the behavior in
 // the results. Items are original to this project.
 export const ITEMS = [
-  { id: 'sd1', value: 'self_direction', kind: 'often', act: 'have a hard conversation instead of putting it off', label: 'Having hard conversations instead of avoiding them' },
-  { id: 'sd2', value: 'self_direction', kind: 'time', act: 'on a hobby, side project or interest that’s just yours', label: 'Time on your own hobbies and projects' },
+  { id: 'sd1', value: 'self_direction', kind: 'often', act: 'have a difficult conversation instead of putting it off', label: 'Having difficult conversations instead of avoiding them' },
+  { id: 'sd2', value: 'self_direction', kind: 'time', act: 'on a hobby, side project or interest', label: 'Time on hobbies, side projects or interests' },
   { id: 'st1', value: 'stimulation', kind: 'often', act: 'try a food, place or activity you’d never tried before', label: 'Trying something you’d never tried' },
   { id: 'st2', value: 'stimulation', kind: 'time', act: 'doing something outside your usual routine', label: 'Time outside your usual routine' },
   { id: 'he1', value: 'hedonism', kind: 'time', act: 'doing something purely for fun, like a game, a show or going out', label: 'Time doing things purely for fun' },
-  { id: 'he2', value: 'hedonism', kind: 'often', act: 'spend money or time on a treat just for you', label: 'Treating yourself' },
+  { id: 'he2', value: 'hedonism', kind: 'often', act: 'spend money or time on something you enjoy', label: 'Spending money or time on things you enjoy' },
   { id: 'ac1', value: 'achievement', kind: 'time', act: 'working on a goal that matters to you, like school, work or training', label: 'Time working on your goals' },
   { id: 'ac2', value: 'achievement', kind: 'often', act: 'put in extra effort to do something really well', label: 'Putting in extra effort' },
   { id: 'po1', value: 'power', kind: 'often', act: 'step up and take charge in a group', label: 'Taking charge in a group' },

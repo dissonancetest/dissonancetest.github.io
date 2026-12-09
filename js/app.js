@@ -1,7 +1,12 @@
-import { VERSION, VALUES, SCALES, MODULES, TOTAL_RESPONSES, SCALE_MIN, SCALE_MAX } from './instrument.js';
+import { VERSION, VALUES, ITEMS, SCALES, MODULES, TOTAL_RESPONSES, SCALE_MIN, SCALE_MAX } from './instrument.js';
 import { score, quality, MAX_GAP } from './scoring.js';
 
 const STORAGE_KEY = 'dissonance.session';
+
+// Finished results go to this Supabase table. The publishable key is meant to
+// be public: row level security lets it add rows but never read them.
+const RESULTS_URL = 'https://jylwceeuaixfnihozsve.supabase.co/rest/v1/results';
+const RESULTS_KEY = 'sb_publishable_mkcXKxZauvN3kbjGi_qPkA_ku1z-AHK';
 const ADVANCE_MS = 140; // long enough to see the chosen answer invert
 const app = document.getElementById('app');
 
@@ -101,7 +106,38 @@ function next() {
   const step = current();
   if (step.type === 'results') return;
   if (step.type === 'item' && !session.responses[step.module.id][entryFor(step).id]) return;
+  if (step.type === 'finish') submit();
   go(1);
+}
+
+// Sends one anonymous row when the results are first shown, unless the person
+// unticked the box. No names, emails or device details are included.
+function submit() {
+  if (session.submitted || session.share === false) return;
+  session.submitted = true;
+  save();
+  try {
+    const result = score(session.responses);
+    const latencies = MODULES.flatMap((m) => Object.values(session.latencies[m.id]));
+    const { medianMs, flags } = quality(session.responses, latencies);
+    const round = (x) => Math.round(x * 100) / 100;
+    const row = {
+      version: VERSION,
+      dissonance_index: round(result.index),
+      discomfort: round(result.discomfort),
+      median_ms: medianMs === null ? null : Math.round(medianMs),
+      flags,
+      value_scores: Object.fromEntries(result.values.map((v) => [v.id,
+        { practice: round(v.practice), aspiration: round(v.aspiration), gap: round(v.gap), importance: v.importance }])),
+      answers: session.responses,
+    };
+    fetch(RESULTS_URL, {
+      method: 'POST',
+      keepalive: true,
+      headers: { apikey: RESULTS_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(row),
+    }).catch(() => { /* offline or blocked: the results page still works */ });
+  } catch { /* never let saving get in the way of showing results */ }
 }
 
 // Sets the current item's answer. Dragging and arrow keys only set it; a
@@ -172,7 +208,7 @@ function homeView() {
     <p>Cognitive dissonance is the tension that can arise when your actions and beliefs conflict. This questionnaire looks for one source of it: the gap between your practical values, which show in what you do, and your aspirational values, which you want to live by. It also asks, separately, how uncomfortable any gaps feel.</p>
     <ul>
       <li>${TOTAL_RESPONSES} questions in ${MODULES.length} sections, about 8 minutes.</li>
-      <li>Your answers stay in this browser tab. They aren’t sent anywhere, and closing the tab normally clears them.</li>
+      <li>When you finish, your answers and scores are saved anonymously for research, unless you opt out on the last screen. No name, email or contact details are collected.</li>
       <li>This is an experimental measure. It has not been validated and cannot diagnose anything.</li>
     </ul>
     <div class="actions"><button class="primary" data-action="next">Begin</button></div>
@@ -206,7 +242,7 @@ function itemView(step) {
       <span><span class="bar" aria-hidden="true">[${'#'.repeat(filled)}${'-'.repeat(width - filled)}] </span>${position}/${TOTAL_RESPONSES}</span>
     </div>
     <h1 class="question" tabindex="-1" id="question">${entry.text}</h1>
-    <p class="readout" id="readout" aria-hidden="true">Tap or drag the line</p>
+    <p class="readout" id="readout" aria-hidden="true">${position === 1 ? 'Tap or drag the line' : ''}</p>
     <div class="track">
       <div class="slider unset" id="slider" role="slider" tabindex="0" aria-labelledby="question"
         aria-valuemin="${SCALE_MIN}" aria-valuemax="${SCALE_MAX}" aria-valuetext="Not answered">
@@ -230,6 +266,7 @@ function finishView() {
   return `
     <h1 tabindex="-1">All ${TOTAL_RESPONSES} answers recorded.</h1>
     <p>You can still go back through this last section. Once you see your results, your answers are final.</p>
+    <label class="consent"><input type="checkbox" id="share"${session.share === false ? '' : ' checked'}> Add my anonymous answers to the research data</label>
     <div class="actions">
       <button class="primary" data-action="next">See results</button>
       ${backButton()}
@@ -265,6 +302,26 @@ function bandText({ index, steps, values }) {
   return `Across your values, what you do and what you want to do differ by an average of ${steps.toFixed(2)} steps on the seven-point scale. The largest possible gap is ${MAX_GAP} steps.`;
 }
 
+// One row of the results chart: practiced (filled) above aspired (outlined)
+// on the 1 to 7 scale. SVG attributes, not style attributes, so the CSP allows it.
+function barRow(item) {
+  const p = session.responses.practice[item.id];
+  const a = session.responses.aspiration[item.id];
+  const w = (x) => ((x / SCALE_MAX) * 100).toFixed(2);
+  return `<div class="chart-row" role="img" aria-label="${item.label}: practiced ${p}, aspired ${a}">
+    <span class="chart-label">${item.label}</span>
+    <svg class="chart-bars" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="1" width="${w(p)}" height="9" fill="currentColor"/>
+      <rect x="0.5" y="12.5" width="${Math.max(0, w(a) - 1)}" height="8" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span class="chart-gap">${Math.abs(p - a)}</span>
+  </div>`;
+}
+
+function chartAxis() {
+  return `<div class="chart-axis" aria-hidden="true"><span></span><span class="ticks">${Array.from({ length: SCALE_MAX }, (_, i) => `<span class="t${i + 1}">${i + 1}</span>`).join('')}</span><span></span></div>`;
+}
+
 function resultsView() {
   const result = score(session.responses);
   const latencies = MODULES.flatMap((m) => Object.values(session.latencies[m.id]));
@@ -281,6 +338,15 @@ function resultsView() {
     <h2>Discomfort</h2>
     <p><strong>${result.discomfort.toFixed(1)}</strong> on a scale from ${SCALE_MIN} (not at all) to ${SCALE_MAX} (extremely).</p>
     <p>This is the average of how uncomfortable, uneasy and bothered you said any differences made you feel, before you saw your results. It doesn’t change your index. The two can disagree: a wide gap may not bother you, and a small one may bother you a lot. The scores use different scales, so don’t compare the numbers directly.</p>
+
+    <h2>Practiced and aspired, question by question</h2>
+    <p class="chart-key" aria-hidden="true"><span class="swatch practiced"></span> Past month <span class="swatch aspired"></span> Ideal month <span class="key-gap">gap</span></p>
+    ${chartAxis()}
+    ${result.values.map((v) => `<div class="chart-group">
+      <h3>${v.name}</h3>
+      ${ITEMS.filter((i) => i.value === v.id).map(barRow).join('')}
+    </div>`).join('')}
+    ${chartAxis()}
 
     <h2>Your values, by effect on the index</h2>
     <table>
@@ -350,6 +416,9 @@ discomfort = mean of the three feeling ratings (1 to 7)</pre>
     <p>Discomfort is never added to the index. Keeping the scores separate makes it possible to test whether people with bigger gaps report more discomfort. It has no low or high labels because there are no norms to base them on.</p>
     <p>If you rate every value not at all important, all ten are weighted equally.</p>
     <p>The labels follow the average weighted gap: low is under 1 step, moderate is 1 to under 2, high is 2 to under 3, and very high is 3 or more. On the index, those cutoffs fall at about 17, 33 and 50. They are descriptive choices, not clinical thresholds or population norms.</p>
+
+    <h2>Data</h2>
+    <p>When you reach the results, your answers, scores and median response time are saved to a research database, unless you untick the box on the screen before. Nothing that identifies you is collected: no name, email or account. The saved data can only be read by the researcher, not by other visitors.</p>
 
     <h2>Limits</h2>
     <ul>
@@ -449,6 +518,12 @@ app.addEventListener('click', (event) => {
     return;
   }
   ACTIONS[button.dataset.action]?.();
+});
+
+app.addEventListener('change', (event) => {
+  if (event.target.id !== 'share') return;
+  session.share = event.target.checked;
+  save();
 });
 
 app.addEventListener('pointerdown', (event) => {

@@ -1,11 +1,18 @@
-/* Two colors only, black on white: no greys, no opacity. Hierarchy comes
+/* Black on white, with one grey for unavailable buttons. Hierarchy comes
    from weight, inversion and space. */
+/* Geist Mono (SIL Open Font License), served locally. */
+@font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+
 :root {
   --bg: #fff;
   --fg: #000;
   color-scheme: light;
   scrollbar-color: var(--fg) var(--bg);
 }
+
+h1, h2, h3, strong, b, th { font-weight: 600; }
 
 /* :root is left out so a host page's safe-area padding on it survives. */
 body, body * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -18,7 +25,7 @@ body {
   padding-right: max(24px, env(safe-area-inset-right, 0px));
   background: var(--bg);
   color: var(--fg);
-  font: 1rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font: 1rem/1.5 "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-variant-ligatures: none;
   -webkit-text-size-adjust: 100%;
 }
@@ -29,7 +36,7 @@ body {
 
 header { display: flex; justify-content: space-between; margin-bottom: 72px; }
 header a { padding: 10px 0; }
-header a:first-child { font-weight: 700; text-decoration: none; }
+header a:first-child { font-weight: 600; text-decoration: none; }
 
 a { color: inherit; text-underline-offset: 4px; }
 a:hover { background: var(--fg); color: var(--bg); }
@@ -45,7 +52,7 @@ main li::before { content: "- "; }
 button {
   min-height: 44px;
   padding: 8px 2ch;
-  border: 1px solid var(--fg);
+  border: 0;
   border-radius: 0;
   background: var(--bg);
   color: var(--fg);
@@ -55,21 +62,22 @@ button {
   touch-action: manipulation;
 }
 button.primary, button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-button.primary { font-weight: 700; }
+button.primary { font-weight: 600; }
 button:active { background: var(--fg); color: var(--bg); }
 @media (hover: hover) {
   button:hover { background: var(--fg); color: var(--bg); }
   button.primary:hover { background: var(--bg); color: var(--fg); }
 }
-/* Unavailable until answered: dashed outline instead of a grey fill. */
+/* Unavailable until answered: greyed text. */
 button:disabled, button:disabled:hover, button:disabled:active {
   background: var(--bg);
-  color: var(--fg);
-  border-style: dashed;
+  color: #999;
   font-weight: 400;
   cursor: not-allowed;
 }
 .save-status:not(:empty) { margin-top: 16px; }
+.consent { display: flex; gap: 1ch; align-items: baseline; margin-top: 24px; cursor: pointer; }
+.consent input { accent-color: var(--fg); width: 1em; height: 1em; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 /* Question */
@@ -79,8 +87,9 @@ button:disabled, button:disabled:hover, button:disabled:active {
 
 /* Slider: a rail with seven stops. The thumb is a solid block, and the rail
    thickens up to it. Side margins keep the thumb inside at either end. */
-.readout { min-height: 1.5em; margin-bottom: 20px; font-size: 1.25rem; }
-.readout.set { font-weight: 700; }
+.readout { min-height: 1.875rem; margin-bottom: 20px; font-size: 1rem; }
+.readout.set { font-size: 1.25rem; }
+.readout.set { font-weight: 600; }
 .track { margin: 0 14px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .slider { position: relative; height: 48px; }
 .slider:focus-visible { outline-offset: 8px; }
@@ -97,7 +106,6 @@ button:disabled, button:disabled:hover, button:disabled:active {
 .unset .thumb, .unset .fill { display: none; }
 .numbers { position: relative; height: 1.5em; margin-top: 6px; }
 .numbers span { position: absolute; transform: translateX(-50%); }
-.numbers .chosen { padding: 0 4px; background: var(--fg); color: var(--bg); font-weight: 700; }
 .ends { display: flex; justify-content: space-between; gap: 2ch; margin-top: 4px; }
 .ends span:last-child { text-align: right; }
 
@@ -116,10 +124,33 @@ button:disabled, button:disabled:hover, button:disabled:active {
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 6px 2ch 6px 0; text-align: left; font-weight: 400; white-space: nowrap; }
 th:last-child, td:last-child { padding-right: 0; }
-thead th { border-bottom: 1px solid var(--fg); font-weight: 700; vertical-align: bottom; }
+thead th { border-bottom: 1px solid var(--fg); font-weight: 600; vertical-align: bottom; }
 .num { text-align: right; }
 .plot { letter-spacing: .2ch; }
 .legend { margin-top: 16px; }
+/* Practiced vs aspired chart */
+.chart-key { display: flex; align-items: center; gap: 1ch; }
+.swatch { display: inline-block; width: 2ch; height: .8em; border: 1px solid var(--fg); }
+.swatch.practiced { background: var(--fg); }
+.swatch.aspired { margin-left: 2ch; }
+.key-gap { margin-left: auto; }
+.chart-row, .chart-axis { display: grid; grid-template-columns: minmax(0, 22ch) 1fr 3ch; gap: 2ch; align-items: center; }
+.chart-row { margin-bottom: 8px; }
+.chart-label { white-space: normal; line-height: 1.25; }
+.chart-group { margin: 20px 0; }
+.chart-group h3 { font-size: 1rem; margin-bottom: 8px; }
+.chart-bars { width: 100%; height: 22px; display: block; color: var(--fg); }
+.chart-gap { text-align: right; }
+.chart-axis { margin: 8px 0; }
+.ticks { position: relative; height: 1.5em; border-top: 1px solid var(--fg); }
+.ticks span { position: absolute; top: 2px; transform: translateX(-50%); }
+.ticks .t1 { left: calc(100% / 7); } .ticks .t2 { left: calc(200% / 7); } .ticks .t3 { left: calc(300% / 7); }
+.ticks .t4 { left: calc(400% / 7); } .ticks .t5 { left: calc(500% / 7); } .ticks .t6 { left: calc(600% / 7); }
+.ticks .t7 { left: 100%; transform: translateX(-100%); }
+@media (max-width: 720px) {
+  .chart-row, .chart-axis { grid-template-columns: minmax(0, 14ch) 1fr 2ch; gap: 1ch; }
+  .chart-label { font-size: .75rem; }
+}
 .flag { padding: 12px 2ch; border: 1px solid var(--fg); }
 .formula { margin: 0 0 16px; font: inherit; white-space: pre-wrap; }
 
