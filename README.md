@@ -1,6 +1,6 @@
 # dissonance
 
-A 53-question assessment, answered on sliders, that estimates cognitive dissonance from the gap between
+A 55-question assessment, answered on sliders, that estimates cognitive dissonance from the gap between
 practical values (what you do) and aspirational values (what you want to do).
 A separate score, which doesn't affect the gap index, covers how uncomfortable any gaps feel.
 It's a static site with no dependencies or build step. Finished results are saved anonymously to a Supabase table (insert-only from the site), unless the participant opts out.

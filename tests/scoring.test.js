@@ -8,10 +8,10 @@ const make = (p, a, i, d = 1) => ({
   practice: fill(ITEMS, p), aspiration: fill(ITEMS, a), importance: fill(VALUES, i), discomfort: fill(FEELINGS, d),
 });
 
-test('instrument is balanced: two items per value, unique ids, 53 responses', () => {
-  for (const v of VALUES) assert.equal(ITEMS.filter((i) => i.value === v.id).length, 2, v.id);
+test('instrument covers every value: two items each, three for benevolence, unique ids, 55 responses', () => {
+  for (const v of VALUES) assert.equal(ITEMS.filter((i) => i.value === v.id).length, v.id === 'benevolence' ? 3 : 2, v.id);
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
-  assert.equal(TOTAL_RESPONSES, 53);
+  assert.equal(TOTAL_RESPONSES, 55);
   for (const m of MODULES) {
     for (const e of m.entries) {
       assert.equal(e.labels.length, 7, `${m.id}.${e.id}`);
@@ -47,9 +47,9 @@ test('no gap means no top items and equal direction', () => {
 
 test('opposite gaps within a value do not cancel', () => {
   const r = make(4, 4, 7);
-  r.aspiration.be1 = 7;
-  r.aspiration.be2 = 1;
-  const v = score(r).values.find((x) => x.id === 'benevolence');
+  r.aspiration.po1 = 7;
+  r.aspiration.po2 = 1;
+  const v = score(r).values.find((x) => x.id === 'power');
   assert.equal(v.practice, v.aspiration);
   assert.equal(v.gap, 3);
   assert.equal(v.direction, 'mixed');
