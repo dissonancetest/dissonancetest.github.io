@@ -391,7 +391,7 @@ function methodView() {
     <h2>Design</h2>
     <ul>
       <li>The ten values come from Schwartz’s theory: ${VALUES.map((v) => v.name.toLowerCase()).join(', ')}. The behavior and importance questions were written for this project and are not from a published scale.</li>
-      <li>Each value has two behaviors, except benevolence, which has a third about honesty. A value’s gap is the average over its behaviors, so every value still counts equally. You rate each one twice, once for the past month and once for an ideal month, using the same seven-point scale both times so the answers can be subtracted. Some behaviors ask how often, others how much time.</li>
+      <li>Each value has two behaviors, except benevolence, which has a third about honesty. A value’s gap is the average over its behaviors, so every value still counts equally. You rate each one twice, once for the past month and once for an ideal month, using the same seven-point scale both times so the answers can be subtracted. Depending on the behavior, answers describe how often you did it when you had the chance, how many times you did it, or how much time it took.</li>
       <li>Answers use a slider with no starting position, so no answer is suggested in advance.</li>
       <li>The practice section comes first so that stating your ideals doesn’t influence how you report your behavior. Question order is random within each section, and earlier sections can’t be reopened.</li>
       <li>Gaps count in both directions. Doing something more than you want to is also a mismatch.</li>
