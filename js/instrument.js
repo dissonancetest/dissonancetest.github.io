@@ -1,6 +1,6 @@
 // The questionnaire. Change VERSION whenever wording, items or scales change:
 // saved sessions from another version are discarded, and every export carries it.
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 
 export const SCALE_MIN = 1;
 export const SCALE_MAX = 7;
@@ -56,7 +56,7 @@ export const ITEMS = [
   { id: 'be2', value: 'benevolence', kind: 'often', act: 'help someone you care about', label: 'Helping someone you care about' },
   { id: 'be3', value: 'benevolence', kind: 'often', act: 'lie, even about something small', label: 'Lying, even about something small' },
   { id: 'un1', value: 'universalism', kind: 'often', act: 'pick the greener option, like walking, reusing or buying less', label: 'Picking the greener option' },
-  { id: 'un2', value: 'universalism', kind: 'often', act: 'speak up for someone being treated unfairly', label: 'Speaking up for someone treated unfairly' },
+  { id: 'un2', value: 'universalism', kind: 'often', act: 'volunteer or donate to a cause you care about', label: 'Volunteering or donating to a cause you care about' },
 ];
 
 const ask = {
