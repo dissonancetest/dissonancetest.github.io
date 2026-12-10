@@ -68,6 +68,12 @@ button:active { background: var(--fg); color: var(--bg); }
   button:hover { background: var(--fg); color: var(--bg); }
   button.primary:hover { background: var(--bg); color: var(--fg); }
 }
+/* Begin looks like "dissonance." on the front page: plain bold text that
+   fills black on hover. */
+button.begin { margin-left: -2ch; background: var(--bg); color: var(--fg); }
+@media (hover: hover) {
+  button.begin:hover { background: var(--fg); color: var(--bg); }
+}
 /* Unavailable until answered: greyed text. */
 button:disabled, button:disabled:hover, button:disabled:active {
   background: var(--bg);
@@ -115,6 +121,20 @@ button:disabled, button:disabled:hover, button:disabled:active {
 @media (prefers-reduced-motion: no-preference) {
   .cursor { animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 50% { visibility: hidden; } }
+  /* Every new screen fades in. Each screen is drawn fresh, so this replays on
+     every click that changes it. */
+  #app > * { animation: fade-in .35s ease both; }
+  @keyframes fade-in { from { opacity: 0; } }
+  /* Begin, the Back link and the header links (home and method) jitter on hover, like the
+     links on the front page. */
+  .begin:hover, .back:hover, header a:hover { animation: jitter .25s steps(1) infinite; }
+  @keyframes jitter {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-1px, 1px); }
+    40% { transform: translate(1px, -1px); }
+    60% { transform: translate(-1px, -1px); }
+    80% { transform: translate(1px, 1px); }
+  }
 }
 
 /* Results */

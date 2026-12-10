@@ -211,7 +211,7 @@ function homeView() {
       <li>When you finish, your answers and scores are saved anonymously for research, unless you opt out on the last screen. No name, email or contact details are collected.</li>
       <li>This is an experimental measure. It has not been validated and cannot diagnose anything.</li>
     </ul>
-    <div class="actions"><button class="primary" data-action="next">Begin</button></div>
+    <div class="actions"><button class="primary begin" data-action="next">Begin</button></div>
     <p class="prompt">press enter to begin <span class="cursor"></span></p>`;
 }
 

@@ -194,7 +194,7 @@ function homeView() {
       <li>When you finish, your answers and scores are saved anonymously for research, unless you opt out on the last screen. No name, email or contact details are collected.</li>
       <li>This is an experimental measure. It has not been validated and cannot diagnose anything.</li>
     </ul>
-    <div class="actions"><button class="primary" data-action="next">Begin</button></div>
+    <div class="actions"><button class="primary begin" data-action="next">Begin</button></div>
     <p class="prompt">press enter to begin <span class="cursor"></span></p>`;
 }
 
@@ -332,7 +332,7 @@ function resultsView() {
 function methodView() {
   return `
     <h1 tabindex="-1">Method</h1>
-    <p>Version ${VERSION}. Experimental and not validated. A companion to the <a href="../">values test</a>, built to compare with it.</p>
+    <p>Version ${VERSION}. Experimental and not validated. A companion to the <a href="../values/">values test</a>, built to compare with it.</p>
 
     <h2>What it measures</h2>
     <p>Festinger proposed that inconsistent cognitions produce dissonance. Aronson argued that dissonance is strongest when behavior contradicts a person’s self-concept, as when someone who sees themself as honest tells a lie. This questionnaire asks how strongly you hold ten self-images, then how often in the past month you did something that goes against each one.</p>
