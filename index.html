@@ -3,41 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Short questionnaires that estimate cognitive dissonance: the tension between what you do and what you believe.">
   <meta name="theme-color" content="#ffffff">
   <title>Dissonance</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23000' d='M3 5h10v2H3zM3 9h5v2H3z'/%3E%3C/svg%3E">
+  <!-- Added to a phone's Home Screen, the site gets this icon and opens full screen. -->
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="dissonance">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="home.css">
+  <script type="module" src="home.js"></script>
 </head>
 <body class="home">
-  <!-- The choice screen shows when the address ends in #choose, so this page
-       needs no script. -->
+  <!-- Each screen shows when the address ends in its #id: the word, then
+       #gender, then #choose. home.js remembers the gender chosen and lets Enter go on. -->
   <main>
     <section class="landing">
-      <h1 class="wordmark"><a class="enter" href="#choose"><span class="typed">dissonance.</span></a><span class="cursor" aria-hidden="true"></span></h1>
-      <!-- Covers the whole screen, so a tap anywhere goes on. -->
-      <a class="screen-link" href="#choose" tabindex="-1" aria-hidden="true"></a>
+      <h1 class="wordmark"><a class="enter" href="#gender"><span class="typed">dissonance</span></a><span class="cursor" aria-hidden="true"></span></h1>
+      <!-- Computers only: home.js makes Enter work. -->
+      <p class="press">press enter to begin</p>
+      <!-- Phones only: they can't hover, so the way in is spelled out. -->
+      <a class="start" href="#gender">Start</a>
+      <!-- Covers the whole screen on computers, so a click anywhere goes on. -->
+      <a class="screen-link" href="#gender" tabindex="-1" aria-hidden="true"></a>
     </section>
 
-    <section id="choose" class="choose" tabindex="-1">
+    <section id="gender" class="screen" tabindex="-1">
       <a class="back" href="#">Back</a>
+      <h1>Choose your gender to start</h1>
+      <div class="squares">
+        <a class="square" href="#choose" data-gender="male"><span class="card-title">Male</span></a>
+        <a class="square" href="#choose" data-gender="female"><span class="card-title">Female</span></a>
+      </div>
+    </section>
+
+    <section id="choose" class="screen" tabindex="-1">
+      <a class="back" href="#gender">Back</a>
       <h1>Choose a test</h1>
-      <a class="test-card" href="self/">
-        <span class="card-title">Self-image</span>
-        <span class="card-info"><span>
-          <span class="card-meta">23 questions · about 3 minutes</span>
-          <span class="card-text">Do you act like the person you think you are? Compares how you see yourself with what you did in the past month.</span>
-        </span></span>
-      </a>
-      <a class="test-card" href="values/">
-        <span class="card-title">Values</span>
-        <span class="card-info"><span>
-          <span class="card-meta">55 questions · about 8 minutes</span>
-          <span class="card-text">How far is the life you live from the life you want? Compares what you did in the past month with an ideal month, across ten values.</span>
-        </span></span>
-      </a>
+      <div class="squares">
+        <a class="square" href="self/">
+          <span class="card-title">Self-image</span>
+          <span class="card-info"><span>
+            <span class="card-meta"><span>23 questions</span><span class="dot"> · </span><span>3 min</span></span>
+            <span class="card-text">Do you act like the person you think you are?</span>
+          </span></span>
+        </a>
+        <a class="square" href="values/">
+          <span class="card-title">Values</span>
+          <span class="card-info"><span>
+            <span class="card-meta"><span>55 questions</span><span class="dot"> · </span><span>8 min</span></span>
+            <span class="card-text">How far is the life you live from the life you want?</span>
+          </span></span>
+        </a>
+      </div>
       <p class="fine">Both are experimental and anonymous. They can’t diagnose anything.</p>
     </section>
   </main>

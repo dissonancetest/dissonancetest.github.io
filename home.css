@@ -2,54 +2,94 @@
 
 .home main { min-height: calc(100svh - 48px); display: flex; flex-direction: column; justify-content: center; }
 
-.landing, .choose { text-align: center; }
-.choose h1, .card-text, .fine { margin-inline: auto; }
-.wordmark { width: 11.6ch; max-width: none; margin: 0 auto; text-align: left; font-size: clamp(2.5rem, 12vw, 5rem); line-height: 1; white-space: nowrap; }
+.landing, .screen { text-align: center; }
+.screen h1, .fine { margin-inline: auto; }
+.wordmark { width: 10.6ch; max-width: none; margin: 0 auto; text-align: left; font-size: clamp(2.5rem, 12vw, 5rem); line-height: 1; white-space: nowrap; }
 .wordmark .typed { display: inline-block; vertical-align: bottom; overflow: hidden; }
 .wordmark .cursor { width: .5ch; height: .9em; margin-left: .1ch; vertical-align: baseline; }
 
-/* "dissonance." types out one letter at a time (the monospace font makes
+/* "dissonance" types out one letter at a time (the monospace font makes
    every letter 1ch wide) and its cursor keeps blinking. It is the link in. */
 @media (prefers-reduced-motion: no-preference) {
-  .wordmark .typed { width: 0; animation: type-word 1.1s steps(11, end) .3s forwards; }
-  @keyframes type-word { to { width: 11ch; } }
-  /* Hovering "dissonance." or a test card makes it jitter. The link is
-     animated, not the typed text, so the typing isn't restarted. */
-  .enter:hover, .test-card:hover { animation: jitter .25s steps(1) infinite; }
-  /* jitter is defined in style.css. */
+  .wordmark .typed { width: 0; animation: type-word 1.1s steps(10, end) .3s forwards; }
+  @keyframes type-word { to { width: 10ch; } }
+  /* Hovering "dissonance" or a square makes it jitter (jitter is in style.css).
+     The link is animated, not the typed text, so the typing isn't restarted. */
   .landing { animation: fade-in .35s ease both; }
-  /* Once typed, "dissonance." gently dims and brightens, a hint that it's
-     clickable. Hover swaps this for the jitter. */
-  .enter { animation: faint 1.3s ease-in-out 1.8s infinite; }
-  @keyframes faint { 50% { opacity: .75; } }
-  .choose:target { animation: fade-in .4s ease both; }
+  .screen:target { animation: fade-in .4s ease both; }
 }
-.enter, .test-card { display: block; color: var(--fg); text-decoration: none; }
-.enter { display: inline-block; vertical-align: bottom; }
-.enter { position: relative; z-index: 1; }
-.screen-link, .screen-link:hover { position: fixed; inset: 0; z-index: 0; background: none; }
-.enter:hover { background: var(--fg); color: var(--bg); }
+/* Hover effects need a real pointer: on touch screens they would stick after a tap. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .enter:hover, .square:hover { animation: jitter .25s steps(1) infinite; }
+}
+.enter, .square { color: var(--fg); text-decoration: none; }
+.enter { position: relative; z-index: 1; display: inline-block; vertical-align: bottom; }
+.screen-link, .screen-link:hover, .screen-link:active { position: fixed; inset: 0; z-index: 0; background: none; }
+@media (hover: hover) { .enter:hover { background: var(--fg); color: var(--bg); } }
 
-/* Only one screen shows at a time: the choice replaces the landing. */
-.choose { display: none; }
-.choose:target { display: block; }
-.home main:has(.choose:target) .landing { display: none; }
-.home main:has(.choose:target) { justify-content: flex-start; }
+/* Only one screen shows at a time: a #target screen replaces the landing. */
+.screen { display: none; }
+.screen:target { display: block; }
+.home main:has(.screen:target) .landing { display: none; }
 
 .back { display: inline-block; padding: 10px 0; margin-bottom: 32px; }
-.test-card { padding: 20px 3ch; margin-bottom: 16px; border: 1px solid var(--fg); }
-.test-card:hover { background: var(--fg); color: var(--bg); }
+
+/* Two squares side by side. */
+.squares { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; gap: 16px; }
+.square {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  aspect-ratio: 1; padding: 16px 2ch; border: 1px solid var(--fg);
+}
+@media (hover: hover) { .square:hover { background: var(--fg); color: var(--bg); } }
+.enter:active, .square:active { background: var(--fg); color: var(--bg); }
 .card-meta, .card-title, .card-text { display: block; }
 .card-title { font-size: 1.25rem; font-weight: 600; }
 .card-meta { padding-top: 12px; margin-bottom: 8px; font-size: .875rem; }
+.card-text { font-size: .875rem; }
 
-/* Cards show only the test name. The details open on hover or keyboard focus,
-   and are always shown on touch screens, which can't hover. */
+/* Test squares show only the name. The details open on hover or keyboard
+   focus. Touch screens can't hover, so there the length always shows. */
 .card-info { display: grid; grid-template-rows: 1fr; }
 .card-info > span { overflow: hidden; }
 @media (hover: hover) {
   .card-info { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease; }
-  .test-card:hover .card-info, .test-card:focus-visible .card-info { grid-template-rows: 1fr; opacity: 1; }
+  .square:hover .card-info, .square:focus-visible .card-info { grid-template-rows: 1fr; opacity: 1; }
 }
-.card-text { max-width: 60ch; }
+@media (hover: none) { .card-text { display: none; } }
+/* In narrow squares the length takes two lines, without the dot. */
+@media (max-width: 560px) {
+  .card-meta > span { display: block; }
+  .card-meta > .dot { display: none; }
+}
 .fine { margin-top: 24px; font-size: .875rem; }
+
+/* Start screen on computers: the key to press, shown once the word is typed. */
+.press { margin: 32px auto 0; }
+@media (hover: none) { .press { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Fades in, then keeps gently dimming and brightening. */
+  .press { animation: fade-in .6s ease 1.5s both, faint 1.3s ease-in-out 2.1s infinite; }
+}
+
+/* Start screen on phones: a Start button where the tests have Begin and
+   Next. It fades in once the word is typed. */
+.start { display: none; }
+@media (max-width: 720px) and (hover: none) {
+  .home { padding-bottom: 16px; }
+  .home main { min-height: calc(100svh - 28px); }
+  .landing { flex: 1; display: flex; flex-direction: column; }
+  .wordmark { margin-block: auto; }
+  /* Start is the only way in here, so the word is plain text. */
+  .screen-link { display: none; }
+  .enter { pointer-events: none; }
+  .start {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 56px;
+    background: var(--fg); color: var(--bg); font-weight: 600; text-decoration: none;
+  }
+  .start:active { opacity: .7; }
+}
+@media (max-width: 720px) and (hover: none) and (prefers-reduced-motion: no-preference) {
+  .start { animation: fade-in .6s ease 1.5s both; }
+}

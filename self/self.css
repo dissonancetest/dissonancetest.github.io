@@ -17,6 +17,7 @@
 .card-summary { padding-top: 16px; border-top: 1px solid #ddd; }
 @media (max-width: 480px) {
   .score-card { padding: 20px 2ch; }
-  .meter-bands { font-size: .625rem; }
+  /* The four labels run together at this width, so only the one scored shows. */
+  .meter-bands span:not(.on) { visibility: hidden; }
 }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

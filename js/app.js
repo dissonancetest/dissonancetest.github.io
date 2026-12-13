@@ -112,6 +112,14 @@ function next() {
 
 // Sends one anonymous row when the results are first shown, unless the person
 // unticked the box. No names, emails or device details are included.
+// The gender picked on the front page, if this tab came through it.
+function chosenGender() {
+  try {
+    const gender = sessionStorage.getItem('dissonance.gender');
+    return gender === 'male' || gender === 'female' ? gender : null;
+  } catch { return null; }
+}
+
 function submit() {
   if (session.submitted || session.share === false) return;
   session.submitted = true;
@@ -123,6 +131,7 @@ function submit() {
     const round = (x) => Math.round(x * 100) / 100;
     const row = {
       version: VERSION,
+      gender: chosenGender(),
       dissonance_index: round(result.index),
       discomfort: round(result.discomfort),
       median_ms: medianMs === null ? null : Math.round(medianMs),
@@ -202,17 +211,24 @@ let dragging = null;
 
 const backButton = () => (canGoBack() ? '<button data-action="back">Back</button>' : '');
 
+// Phones show the .brief text and wider screens the .full text.
 function homeView() {
   return `
     <h1 tabindex="-1">How far is what you do from what you want to do?</h1>
-    <p>Cognitive dissonance is the tension that can arise when your actions and beliefs conflict. This questionnaire looks for one source of it: the gap between your practical values, which show in what you do, and your aspirational values, which you want to live by. It also asks, separately, how uncomfortable any gaps feel.</p>
-    <ul>
+    <p class="full">Cognitive dissonance is the tension that can arise when your actions and beliefs conflict. This questionnaire looks for one source of it: the gap between your practical values, which show in what you do, and your aspirational values, which you want to live by. It also asks, separately, how uncomfortable any gaps feel.</p>
+    <p class="brief">Compares what you did in the past month with how you want to live.</p>
+    <ul class="brief">
+      <li>${TOTAL_RESPONSES} questions, about 8 minutes</li>
+      <li>Saved anonymously for research, unless you opt out at the end</li>
+      <li>Experimental: it can’t diagnose anything</li>
+    </ul>
+    <ul class="full">
       <li>${TOTAL_RESPONSES} questions in ${MODULES.length} sections, about 8 minutes.</li>
       <li>When you finish, your answers and scores are saved anonymously for research, unless you opt out on the last screen. No name, email or contact details are collected.</li>
       <li>This is an experimental measure. It has not been validated and cannot diagnose anything.</li>
     </ul>
     <div class="actions"><button class="primary begin" data-action="next">Begin</button></div>
-    <p class="prompt">press enter to begin <span class="cursor"></span></p>`;
+    <p class="prompt press">press enter to begin</p>`;
 }
 
 function introView({ module, m }) {
@@ -411,7 +427,7 @@ discomfort = mean of the three feeling ratings (1 to 7)</pre>
     <p>The labels follow the average weighted gap: low is under 1 step, moderate is 1 to under 2, high is 2 to under 3, and very high is 3 or more. On the index, those cutoffs fall at about 17, 33 and 50. They are descriptive choices, not clinical thresholds or population norms.</p>
 
     <h2>Data</h2>
-    <p>When you reach the results, your answers, scores and median response time are saved to a research database, unless you untick the box on the screen before. Nothing that identifies you is collected: no name, email or account. The saved data can only be read by the researcher, not by other visitors.</p>
+    <p>When you reach the results, your answers, scores, median response time and the gender you chose on the front page are saved to a research database, unless you untick the box on the screen before. Nothing that identifies you is collected: no name, email or account. The saved data can only be read by the researcher, not by other visitors.</p>
 
     <h2>Limits</h2>
     <ul>

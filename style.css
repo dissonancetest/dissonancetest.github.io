@@ -39,7 +39,9 @@ header a { padding: 10px 0; }
 header a:first-child { font-weight: 600; text-decoration: none; }
 
 a { color: inherit; text-underline-offset: 4px; }
-a:hover { background: var(--fg); color: var(--bg); }
+/* Only with a real pointer: on touch screens hover would stick after a tap. */
+@media (hover: hover) { a:hover { background: var(--fg); color: var(--bg); } }
+a:active { background: var(--fg); color: var(--bg); }
 
 h1 { max-width: 34ch; margin-bottom: 24px; font-size: 1.5rem; line-height: 1.35; text-wrap: balance; }
 h2 { margin: 56px 0 16px; font-size: 1rem; }
@@ -68,7 +70,7 @@ button:active { background: var(--fg); color: var(--bg); }
   button:hover { background: var(--fg); color: var(--bg); }
   button.primary:hover { background: var(--bg); color: var(--fg); }
 }
-/* Begin looks like "dissonance." on the front page: plain bold text that
+/* Begin looks like "dissonance" on the front page: plain bold text that
    fills black on hover. */
 button.begin { margin-left: -2ch; background: var(--bg); color: var(--fg); }
 @media (hover: hover) {
@@ -125,9 +127,14 @@ button:disabled, button:disabled:hover, button:disabled:active {
      every click that changes it. */
   #app > * { animation: fade-in .35s ease both; }
   @keyframes fade-in { from { opacity: 0; } }
+  /* "press enter to begin" keeps gently dimming and brightening. */
+  #app > .press { animation: fade-in .6s ease both, faint 1.3s ease-in-out .6s infinite; }
+  @keyframes faint { 50% { opacity: .5; } }
   /* Begin, the Back link and the header links (home and method) jitter on hover, like the
      links on the front page. */
-  .begin:hover, .back:hover, header a:hover { animation: jitter .25s steps(1) infinite; }
+  @media (hover: hover) {
+    .begin:hover, .back:hover, header a:hover { animation: jitter .25s steps(1) infinite; }
+  }
   @keyframes jitter {
     0% { transform: translate(0, 0); }
     20% { transform: translate(-1px, 1px); }
@@ -181,6 +188,34 @@ thead th { border-bottom: 1px solid var(--fg); font-weight: 600; vertical-align:
   .plot { letter-spacing: 0; }
   table { font-size: .75rem; }
   th, td { padding-right: 1ch; }
+}
+
+/* The start page's short text is for phones only (see below). */
+.brief { display: none; }
+
+/* Phones: the main button is a full-width block at the bottom of the screen,
+   within thumb reach, with Back and Quit under it. It stays in the same place
+   from one question to the next. */
+@media (max-width: 720px) and (hover: none) {
+  .full { display: none; }
+  .brief { display: block; }
+  body:has(#app [data-action="next"]) { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 16px; }
+  #app:has([data-action="next"]) { flex: 1; display: flex; flex-direction: column; }
+  #app:has([data-action="next"]) .actions { gap: 4px; margin-top: auto; padding-top: 32px; }
+  .actions:has([data-action="next"]) button { flex: 1; text-align: center; }
+  .actions button[data-action="next"] {
+    order: -1; flex: 1 0 100%; min-height: 56px; margin-left: 0;
+    background: var(--fg); color: var(--bg); font-weight: 600;
+  }
+  .actions button[data-action="next"]:disabled { background: #eee; color: #767676; }
+  .actions button[data-action="next"]:active:enabled { opacity: .7; }
+}
+
+/* Short phones: less space, so Back and Quit fit without scrolling. */
+@media (max-width: 720px) and (max-height: 640px) and (hover: none) {
+  header { margin-bottom: 12px; }
+  #app .progress, #app .question { margin-bottom: 20px; }
+  #app:has([data-action="next"]) .actions { padding-top: 12px; }
 }
 
 @media print {
