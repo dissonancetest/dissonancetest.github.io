@@ -1,4 +1,4 @@
-/* Black on white, with one grey for unavailable buttons. Hierarchy comes
+/* Near-black on a soft off-white, with one grey for unavailable buttons. Hierarchy comes
    from weight, inversion and space. */
 /* Geist Mono (SIL Open Font License), served locally. */
 @font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -6,8 +6,8 @@
 
 
 :root {
-  --bg: #fff;
-  --fg: #000;
+  --bg: #efeeea;
+  --fg: #1a1a1a;
   color-scheme: light;
   scrollbar-color: var(--fg) var(--bg);
 }
@@ -79,7 +79,7 @@ button.begin { margin-left: -2ch; background: var(--bg); color: var(--fg); }
 /* Unavailable until answered: greyed text. */
 button:disabled, button:disabled:hover, button:disabled:active {
   background: var(--bg);
-  color: #999;
+  color: #8c8b87;
   font-weight: 400;
   cursor: not-allowed;
 }
@@ -207,7 +207,7 @@ thead th { border-bottom: 1px solid var(--fg); font-weight: 600; vertical-align:
     order: -1; flex: 1 0 100%; min-height: 56px; margin-left: 0;
     background: var(--fg); color: var(--bg); font-weight: 600;
   }
-  .actions button[data-action="next"]:disabled { background: #eee; color: #767676; }
+  .actions button[data-action="next"]:disabled { background: #e0dfd9; color: #6a6965; }
   .actions button[data-action="next"]:active:enabled { opacity: .7; }
 }
 
