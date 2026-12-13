@@ -1,6 +1,6 @@
 // The questionnaire. Change VERSION whenever wording, items or scales change:
 // saved sessions from another version are discarded, and every export carries it.
-export const VERSION = '0.6.0';
+export const VERSION = '0.6.1';
 
 export const SCALE_MIN = 1;
 export const SCALE_MAX = 7;
@@ -49,7 +49,7 @@ export const ITEMS = [
   { id: 'ac1', value: 'achievement', kind: 'time', act: 'working on a goal that matters to you, like school, work or training', label: 'Time working on your goals' },
   { id: 'ac2', value: 'achievement', kind: 'count', act: 'put in extra effort to do something really well', label: 'Putting in extra effort' },
   { id: 'po1', value: 'power', kind: 'count', act: 'take the lead on something, at work, school or home', label: 'Taking the lead on something' },
-  { id: 'po2', value: 'power', kind: 'time', act: 'trying to make more money, like extra shifts or a side hustle', label: 'Time trying to make more money' },
+  { id: 'po2', value: 'power', kind: 'time', act: 'trying to make more money, like working extra hours at your job or a side hustle', label: 'Time trying to make more money' },
   { id: 'se1', value: 'security', kind: 'count', act: 'put money into savings', label: 'Putting money into savings' },
   { id: 'se2', value: 'security', kind: 'count', act: 'exercise for at least 20 minutes', label: 'Exercising for at least 20 minutes' },
   { id: 'co1', value: 'conformity', kind: 'often', act: 'follow through on plans and promises you made', label: 'Following through on plans and promises' },
