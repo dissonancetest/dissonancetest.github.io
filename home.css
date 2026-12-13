@@ -34,12 +34,20 @@
 
 .back { display: inline-block; padding: 10px 0; margin-bottom: 32px; }
 
-/* Two squares side by side. */
+/* Squares side by side. */
 .squares { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; gap: 16px; }
 .square {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   aspect-ratio: 1; padding: 16px 2ch; border: 1px solid var(--fg);
 }
+/* A quiet way past a question, and the text on the consent screen. */
+.skip { display: inline-block; padding: 10px 0; margin-top: 24px; }
+.note { max-width: 60ch; margin: 0 auto 32px; text-wrap: pretty; }
+#consent .squares { grid-template-columns: repeat(2, minmax(0, 200px)); }
+
+/* Six age groups, three to a row. */
+.squares.thirds { grid-template-columns: repeat(3, minmax(0, 172px)); }
+.thirds .square { padding: 8px; }
 @media (hover: hover) { .square:hover { background: var(--fg); color: var(--bg); } }
 .enter:active, .square:active { background: var(--fg); color: var(--bg); }
 .card-meta, .card-title, .card-text { display: block; }
@@ -55,7 +63,7 @@
   .card-info { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease; }
   .square:hover .card-info, .square:focus-visible .card-info { grid-template-rows: 1fr; opacity: 1; }
 }
-@media (hover: none) { .card-text { display: none; } }
+@media (hover: none) { .card-info .card-text { display: none; } }
 /* In narrow squares the length takes two lines, without the dot. */
 @media (max-width: 560px) {
   .card-meta > span { display: block; }

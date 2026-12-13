@@ -6,7 +6,7 @@ const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
 
 const [html, css, ...modules] = await Promise.all(
-  ['values/index.html', 'style.css', 'js/instrument.js', 'js/scoring.js', 'js/app.js'].map(read),
+  ['values/index.html', 'style.css', 'js/instrument.js', 'js/scoring.js', 'js/participant.js', 'js/app.js'].map(read),
 );
 
 // The modules share one scope once joined, in dependency order.

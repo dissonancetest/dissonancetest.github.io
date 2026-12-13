@@ -19,7 +19,7 @@
 </head>
 <body class="home">
   <!-- Each screen shows when the address ends in its #id: the word, then
-       #gender, then #choose. home.js remembers the gender chosen and lets Enter go on. -->
+       #gender, #age, #consent, then #choose. home.js remembers the answers and lets Enter go on. -->
   <main>
     <section class="landing">
       <h1 class="wordmark"><a class="enter" href="#gender"><span class="typed">dissonance</span></a><span class="cursor" aria-hidden="true"></span></h1>
@@ -33,15 +33,45 @@
 
     <section id="gender" class="screen" tabindex="-1">
       <a class="back" href="#">Back</a>
-      <h1>Choose your gender to start</h1>
+      <h1>What is your gender?</h1>
       <div class="squares">
-        <a class="square" href="#choose" data-gender="male"><span class="card-title">Male</span></a>
-        <a class="square" href="#choose" data-gender="female"><span class="card-title">Female</span></a>
+        <a class="square" href="#age" data-gender="male"><span class="card-title">Male</span></a>
+        <a class="square" href="#age" data-gender="female"><span class="card-title">Female</span></a>
+      </div>
+      <a class="skip" href="#age" data-gender="none">Prefer not to say</a>
+    </section>
+
+    <section id="age" class="screen" tabindex="-1">
+      <a class="back" href="#gender">Back</a>
+      <h1>How old are you?</h1>
+      <div class="squares thirds">
+        <a class="square" href="#adults" data-age="under 18"><span class="card-title">Under 18</span></a>
+        <a class="square" href="#consent" data-age="18-24"><span class="card-title">18–24</span></a>
+        <a class="square" href="#consent" data-age="25-34"><span class="card-title">25–34</span></a>
+        <a class="square" href="#consent" data-age="35-44"><span class="card-title">35–44</span></a>
+        <a class="square" href="#consent" data-age="45-54"><span class="card-title">45–54</span></a>
+        <a class="square" href="#consent" data-age="55+"><span class="card-title">55+</span></a>
+      </div>
+    </section>
+
+    <section id="adults" class="screen" tabindex="-1">
+      <h1>Sorry, these tests are for adults</h1>
+      <p class="note">You need to be 18 or older to take part. Nothing about you was saved.</p>
+      <a class="skip" href="#">Back to start</a>
+    </section>
+
+    <section id="consent" class="screen" tabindex="-1">
+      <a class="back" href="#age">Back</a>
+      <h1>Can we save your answers for research?</h1>
+      <p class="note">If you say yes, we save your answers, scores, how long you took, your age group, your gender if you gave it, and a random ID that links your two tests. We also save your country, worked out from your internet (IP) address. We don’t save the address itself. You can take the tests either way, and change your mind before you see your results. <a href="privacy/">Privacy policy</a></p>
+      <div class="squares">
+        <a class="square" href="#choose" data-consent="yes"><span class="card-title">Yes</span><span class="card-text">Save my answers</span></a>
+        <a class="square" href="#choose" data-consent="no"><span class="card-title">No</span><span class="card-text">Don’t save them</span></a>
       </div>
     </section>
 
     <section id="choose" class="screen" tabindex="-1">
-      <a class="back" href="#gender">Back</a>
+      <a class="back" href="#consent">Back</a>
       <h1>Choose a test</h1>
       <div class="squares">
         <a class="square" href="self/">
@@ -59,7 +89,8 @@
           </span></span>
         </a>
       </div>
-      <p class="fine">Both are experimental and anonymous. They can’t diagnose anything.</p>
+      <p class="fine">Both are experimental. They can’t diagnose anything. <a href="privacy/">Privacy policy</a></p>
+      <p class="fine">© 2026 Dissonance. All rights reserved.</p>
     </section>
   </main>
 </body>

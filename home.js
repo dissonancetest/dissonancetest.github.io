@@ -1,10 +1,12 @@
-// Remembers the gender chosen on the front page for this browser tab, so the
-// test can save it with the anonymous results. The links work without this.
-document.querySelectorAll('[data-gender]').forEach((link) => {
-  link.addEventListener('click', () => {
-    try { sessionStorage.setItem('dissonance.gender', link.dataset.gender); } catch { /* storage blocked */ }
+import { remember } from './js/participant.js';
+
+// Remembers what is chosen on the front page for this browser tab, so the test
+// can save it with the results if the person agrees.
+for (const name of ['gender', 'age', 'consent']) {
+  document.querySelectorAll(`[data-${name}]`).forEach((link) => {
+    link.addEventListener('click', () => remember(name, link.dataset[name]));
   });
-});
+}
 
 // Enter goes on from the start screen. A focused link already handles Enter.
 document.addEventListener('keydown', (event) => {

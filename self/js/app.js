@@ -1,5 +1,6 @@
 import { VERSION, TRAITS, MODULES, LABELS, TOTAL_RESPONSES, SCALE_MIN, SCALE_MAX } from './instrument.js';
 import { score, quality } from './scoring.js';
+import { participant, isAdult, consented, needsAge } from '../../js/participant.js';
 
 const STORAGE_KEY = 'dissonance.self.session';
 
@@ -97,22 +98,18 @@ function next() {
   const step = current();
   if (step.type === 'results') return;
   if (step.type === 'item' && !session.responses[step.module.id][entryFor(step).id]) return;
+  if (step.type === 'home') session.startedAt = Date.now();
   if (step.type === 'finish') submit();
   go(1);
 }
 
-// Sends one anonymous row when the results are first shown, unless the person
-// unticked the box. No names, emails or device details are included.
-// The gender picked on the front page, if this tab came through it.
-function chosenGender() {
-  try {
-    const gender = sessionStorage.getItem('dissonance.gender');
-    return gender === 'male' || gender === 'female' ? gender : null;
-  } catch { return null; }
-}
+// The box on the last screen starts as answered on the front page.
+const sharing = () => isAdult() && (session.share ?? consented());
 
+// Sends one row when the results are first shown, but only for adults who
+// agreed. No names, emails or device details are included.
 function submit() {
-  if (session.submitted || session.share === false) return;
+  if (session.submitted || !sharing()) return;
   session.submitted = true;
   save();
   try {
@@ -122,7 +119,9 @@ function submit() {
     const round = (x) => Math.round(x * 100) / 100;
     const row = {
       version: VERSION,
-      gender: chosenGender(),
+      ...participant(),
+      research_consent: true,
+      completion_seconds: session.startedAt ? Math.max(0, Math.round((Date.now() - session.startedAt) / 1000)) : null,
       dissonance_index: round(result.index),
       discomfort: round(result.discomfort),
       median_ms: medianMs === null ? null : Math.round(medianMs),
@@ -202,12 +201,12 @@ function homeView() {
     <p class="brief">Compares how you see yourself with what you actually did in the past month.</p>
     <ul class="brief">
       <li>${TOTAL_RESPONSES} questions, about 3 minutes</li>
-      <li>Saved anonymously for research, unless you opt out at the end</li>
+      <li>Saved for research only if you agreed</li>
       <li>Experimental: it can’t diagnose anything</li>
     </ul>
     <ul class="full">
       <li>${TOTAL_RESPONSES} questions in ${MODULES.length} sections, about 3 minutes.</li>
-      <li>When you finish, your answers and scores are saved anonymously for research, unless you opt out on the last screen. No name, email or contact details are collected.</li>
+      <li>Your answers are saved for research only if you agreed to that on the front page. You can change your mind on the last screen. If they are saved, so is your country, but no name, email or contact details. See the <a href="../privacy/">privacy policy</a>.</li>
       <li>This is an experimental measure. It has not been validated and cannot diagnose anything.</li>
     </ul>
     <div class="actions"><button class="primary begin" data-action="next">Begin</button></div>
@@ -264,7 +263,7 @@ function finishView() {
   return `
     <h1 tabindex="-1">All ${TOTAL_RESPONSES} answers recorded.</h1>
     <p>You can still go back through this last section. Once you see your results, your answers are final.</p>
-    <label class="consent"><input type="checkbox" id="share"${session.share === false ? '' : ' checked'}> Add my anonymous answers to the research data</label>
+    ${isAdult() ? `<label class="consent"><input type="checkbox" id="share"${sharing() ? ' checked' : ''}> Save my answers for research</label>` : ''}
     <div class="actions">
       <button class="primary" data-action="next">See results</button>
       ${backButton()}
@@ -371,7 +370,7 @@ discomfort = mean of the three feeling ratings (1 to 7)</pre>
     <p>Multiplying means a trait only counts when both parts are high. Someone who doesn’t claim to be patient isn’t penalized for losing their temper. The labels low, moderate, high and very high start at about 17, 33 and 50, matching the values test. They are descriptive, not norms.</p>
 
     <h2>Data</h2>
-    <p>When you reach the results, your answers, scores, median response time and the gender you chose on the front page are saved to a research database, unless you untick the box on the screen before. Nothing that identifies you is collected. The saved data can only be read by the researcher.</p>
+    <p>These tests are for people aged 18 and over. If you agree, your results are saved to a research database when you reach them: your answers, scores, median response time, how long the test took, your age group, your gender if you gave it, your country, and that you agreed. Your country is worked out from your internet (IP) address, and the address itself isn’t saved with your results. A random ID links the two tests if you take both in one visit. It isn’t made from anything about you. If the box on the last screen is unticked, nothing is saved. No name, email, account or exact location is collected, and the saved data can only be read by the researcher. More in the <a href="../privacy/">privacy policy</a>.</p>
 
     <h2>Limits</h2>
     <ul>
@@ -387,12 +386,15 @@ discomfort = mean of the three feeling ratings (1 to 7)</pre>
       <li>Elliot, A. J., &amp; Devine, P. G. (1994). On the motivational nature of cognitive dissonance: Dissonance as psychological discomfort. Journal of Personality and Social Psychology, 67(3), 382-394.</li>
       <li>Festinger, L. (1957). A theory of cognitive dissonance. Stanford University Press.</li>
     </ul>
+    <p>© 2026 Dissonance. All rights reserved.</p>
     <div class="actions"><button data-action="close-method">${session.step === 0 ? 'Back to start' : 'Back to where you were'}</button></div>`;
 }
 
 const VIEWS = { home: homeView, intro: introView, item: itemView, finish: finishView, results: resultsView };
 
 function render({ focus = true } = {}) {
+  // Adults only: anyone who skipped the front page is sent there first.
+  if (!onMethod() && needsAge()) { location.replace('../#gender'); return; }
   const step = current();
   app.innerHTML = onMethod() ? methodView() : VIEWS[step.type](step);
   window.scrollTo(0, 0);
