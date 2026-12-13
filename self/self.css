@@ -2,19 +2,19 @@
 
 /* Progress: a thin solid line under the section name and count. */
 .status { margin-bottom: 12px; }
-.progress { position: relative; height: 2px; margin-bottom: 40px; background: #ddd; }
+.progress { position: relative; height: 2px; margin-bottom: 40px; background: #d0cfc8; }
 .progress span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--fg); transition: width .2s ease; }
 
 /* Results: the score sits in one card with a meter and a one-line summary. */
 .score-card { padding: 24px 3ch; margin-bottom: 32px; border: 1px solid var(--fg); }
 .card-label { margin-bottom: 4px; }
 .score-card .index { margin-bottom: 20px; }
-.meter { position: relative; height: 8px; background: #ddd; }
+.meter { position: relative; height: 8px; background: #d0cfc8; }
 .meter .meter-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--fg); }
 .meter .meter-cut { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--bg); }
 .meter-bands { display: grid; grid-template-columns: 17fr 16fr 17fr 50fr; margin: 6px 0 20px; font-size: .75rem; }
 .meter-bands span.on { font-weight: 600; }
-.card-summary { padding-top: 16px; border-top: 1px solid #ddd; }
+.card-summary { padding-top: 16px; border-top: 1px solid #d0cfc8; }
 @media (max-width: 480px) {
   .score-card { padding: 20px 2ch; }
   /* The four labels run together at this width, so only the one scored shows. */
