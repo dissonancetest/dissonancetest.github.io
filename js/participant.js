@@ -1,3 +1,4 @@
+if (location.hostname === 'dissonancetest.github.io') location.replace('https://dissonancetest.com' + location.pathname + location.hash); // the site moved 
 // What the front page asked, kept for this browser tab only. Both tests read it
 // and save it with the results if the person agreed.
 const GENDERS = ['male', 'female'];
